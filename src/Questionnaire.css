@@ -1,0 +1,147 @@
+
+.questionnaire-page {
+  min-height: 100vh;
+  padding: 40px 20px;
+  background: #f4f7f2;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  font-family: inherit;
+}
+
+.questionnaire-card {
+  width: 100%;
+  max-width: 620px;
+  padding: 36px;
+  background: white;
+  border: 1px solid #e3e9df;
+  border-radius: 20px;
+  box-shadow: 0 12px 35px rgba(32, 65, 43, 0.08);
+}
+
+.questionnaire-back {
+  border: none;
+  background: transparent;
+  color: #356d4a;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 6px 0;
+}
+
+.questionnaire-eyebrow {
+  margin-top: 24px;
+  color: #52805d;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.questionnaire-card h1 {
+  margin: 12px 0;
+  color: #203b2a;
+  font-size: 32px;
+  line-height: 1.2;
+}
+
+.questionnaire-description,
+.success-card > p {
+  color: #6c786e;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.question-group {
+  margin: 28px 0;
+  padding: 0;
+  border: none;
+}
+
+.question-group legend {
+  margin-bottom: 14px;
+  color: #263b2d;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 9px 0;
+  padding: 13px 14px;
+  border: 1px solid #e1e8df;
+  border-radius: 10px;
+  cursor: pointer;
+  color: #445348;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.option:has(input:checked) {
+  background: #edf5ed;
+  border-color: #5c8b66;
+}
+
+.option input {
+  accent-color: #356d4a;
+}
+
+.questionnaire-button {
+  width: 100%;
+  padding: 14px 18px;
+  border: none;
+  border-radius: 10px;
+  background: #356d4a;
+  color: white;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.questionnaire-button:hover {
+  background: #28583a;
+}
+
+.questionnaire-note {
+  margin-top: 20px;
+  color: #859087;
+  font-size: 12px;
+  text-align: center;
+  line-height: 1.6;
+}
+
+.success-card {
+  margin-top: 50px;
+  text-align: center;
+}
+
+.success-card .questionnaire-eyebrow {
+  margin-top: 18px;
+}
+
+.questionnaire-icon {
+  display: inline-flex;
+  width: 54px;
+  height: 54px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #e5f3e7;
+  color: #356d4a;
+  font-size: 28px;
+}
+
+.success-card .questionnaire-back {
+  display: block;
+  margin: 12px auto 0;
+}
+
+@media (max-width: 520px) {
+  .questionnaire-card {
+    padding: 24px 18px;
+  }
+
+  .questionnaire-card h1 {
+    font-size: 27px;
+  }
+}

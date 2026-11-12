@@ -1,0 +1,130 @@
+.signup-page {
+  min-height: 100vh;
+  padding: 35px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f7f8f4;
+  color: #202d25;
+}
+
+.signup-card {
+  width: 100%;
+  max-width: 460px;
+  padding: 40px;
+  background: #fff;
+  border: 1px solid #e6eae2;
+  border-radius: 16px;
+  box-shadow: 0 20px 60px #233c2710;
+}
+
+.signup-logo {
+  display: inline-block;
+  margin-bottom: 25px;
+  color: #202d25;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  text-decoration: none;
+}
+
+.signup-logo span {
+  color: #4d9669;
+}
+
+.signup-eyebrow {
+  color: #4d9669;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.signup-card h1 {
+  margin: 12px 0;
+  font-size: 32px;
+  letter-spacing: -1px;
+}
+
+.signup-description {
+  margin-bottom: 25px;
+  color: #788279;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.signup-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.signup-card label {
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.signup-card input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #dce3d9;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+}
+
+.signup-card input:focus {
+  border-color: #4d9669;
+  box-shadow: 0 0 0 3px #4d966915;
+}
+
+.signup-button {
+  margin-top: 16px;
+  padding: 15px;
+  border: none;
+  border-radius: 7px;
+  background: #356d4a;
+  color: white;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.signup-button:hover {
+  background: #28573a;
+}
+
+.signup-login-text {
+  margin-top: 23px;
+  text-align: center;
+  color: #788279;
+  font-size: 12px;
+}
+
+.text-button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: #356d4a;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.signup-note {
+  margin-top: 25px;
+  text-align: center;
+  color: #899289;
+  font-size: 10px;
+}
+
+@media (max-width: 480px) {
+  .signup-card {
+    padding: 28px 22px;
+  }
+
+  .signup-card h1 {
+    font-size: 27px;
+  }
+}

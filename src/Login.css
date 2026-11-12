@@ -1,0 +1,136 @@
+.login-page {
+  min-height: 100vh;
+  padding: 30px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f7f8f4;
+  color: #202d25;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 430px;
+  padding: 42px;
+  background: white;
+  border: 1px solid #e6eae2;
+  border-radius: 16px;
+  box-shadow: 0 20px 60px #233c2710;
+}
+
+.login-logo {
+  display: inline-block;
+  margin-bottom: 35px;
+  color: #202d25;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  text-decoration: none;
+}
+
+.login-logo span {
+  color: #4d9669;
+}
+
+.login-eyebrow {
+  color: #4d9669;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.login-card h1 {
+  margin: 12px 0;
+  font-size: 36px;
+  letter-spacing: -1.5px;
+}
+
+.login-description {
+  margin-bottom: 30px;
+  color: #788279;
+  font-size: 14px;
+}
+
+.login-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.login-card label {
+  margin-top: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.login-card input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #dce3d9;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+.login-card input:focus {
+  border-color: #4d9669;
+  box-shadow: 0 0 0 3px #4d966915;
+}
+
+.login-button {
+  margin-top: 15px;
+  padding: 15px;
+  border: none;
+  border-radius: 7px;
+  background: #356d4a;
+  color: white;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.login-button:hover {
+  background: #28573a;
+}
+
+.signup-text {
+  margin-top: 25px;
+  text-align: center;
+  font-size: 12px;
+  color: #788279;
+}
+
+.signup-text a {
+  color: #356d4a;
+  font-weight: 600;
+}
+
+.login-note {
+  margin-top: 30px;
+  text-align: center;
+  color: #899289;
+  font-size: 10px;
+}
+
+@media (max-width: 480px) {
+  .login-card {
+    padding: 28px 22px;
+  }
+}
+.login-link-button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: #356d4a;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+button.login-logo {
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+}
