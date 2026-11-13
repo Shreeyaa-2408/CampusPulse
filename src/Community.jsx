@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import "./Community.css";
 
 const starterPosts = [
@@ -39,71 +39,235 @@ const starterPosts = [
   },
 ];
 
-function Community({ onBack, onQuestionnaire, onCanteenDashboard }) {
-  const [posts, setPosts] = useState(starterPosts);
+function Community({
+  onBack,
+  onQuestionnaire,
+  onCanteenDashboard,
+  student,
+  token,
+}) {
+  const [posts, setPosts] = useState([]);
   const [newPost, setNewPost] = useState("");
   const [commentDrafts, setCommentDrafts] = useState({});
+  const [selectedImage, setSelectedImage] = useState(null);
+  const [imagePreview, setImagePreview] = useState("");
 
-  function handleCreatePost(event) {
-    event.preventDefault();
+  function handleImageSelect(event) {
+    const file = event.target.files[0];
 
-    if (!newPost.trim()) {
+    if (!file) return;
+
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      alert("Please select a JPG, PNG or WEBP image.");
       return;
     }
 
-    const post = {
-      id: Date.now(),
-      name: "You",
-      initials: "YO",
-      time: "Just now",
-      content: newPost.trim(),
-      likes: 0,
-      liked: false,
-      comments: [],
-    };
+    if (file.size > 5 * 1024 * 1024) {
+      alert("Image size must be below 5 MB.");
+      return;
+    }
 
-    setPosts((currentPosts) => [post, ...currentPosts]);
-    setNewPost("");
+    setSelectedImage(file);
+    setImagePreview(URL.createObjectURL(file));
   }
 
-  function handleLike(postId) {
-    setPosts((currentPosts) =>
-      currentPosts.map((post) => {
-        if (post.id !== postId) return post;
+  useEffect(() => {
+    async function fetchPosts() {
+      try {
+        const response = await fetch("http://127.0.0.1:8000/community/posts", {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
 
-        return {
+        if (!response.ok) {
+          throw new Error("Unable to load community posts.");
+        }
+
+        const data = await response.json();
+
+        const formattedPosts = data.map((post) => ({
           ...post,
-          liked: !post.liked,
-          likes: post.likes + (post.liked ? -1 : 1),
-        };
-      }),
-    );
+          initials: post.name
+            .split(" ")
+            .map((part) => part[0])
+            .slice(0, 2)
+            .join("")
+            .toUpperCase(),
+          time: new Date(post.created_at).toLocaleString(),
+        }));
+
+        setPosts(formattedPosts);
+      } catch (error) {
+        console.error("Feed error:", error);
+        alert(error.message);
+      }
+    }
+
+    if (token) {
+      fetchPosts();
+    }
+  }, [token]);
+
+  async function handleCreatePost(event) {
+    event.preventDefault();
+
+    if (!newPost.trim() && !selectedImage) {
+      alert("Write something or select a photo.");
+      return;
+    }
+
+    try {
+      let response;
+
+      if (selectedImage) {
+        const formData = new FormData();
+
+        formData.append("content", newPost.trim());
+        formData.append("image", selectedImage);
+
+        response = await fetch("http://127.0.0.1:8000/community/posts/photo", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          body: formData,
+        });
+      } else {
+        response = await fetch("http://127.0.0.1:8000/community/posts", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            content: newPost.trim(),
+          }),
+        });
+      }
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.detail || "Unable to create post.");
+      }
+
+      setNewPost("");
+      setSelectedImage(null);
+      setImagePreview("");
+
+      const feedResponse = await fetch(
+        "http://127.0.0.1:8000/community/posts",
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      );
+
+      if (!feedResponse.ok) {
+        throw new Error("Post saved, but unable to refresh feed.");
+      }
+
+      const data = await feedResponse.json();
+
+      setPosts(
+        data.map((post) => ({
+          ...post,
+          initials: post.name
+            .split(" ")
+            .map((part) => part[0])
+            .slice(0, 2)
+            .join("")
+            .toUpperCase(),
+          time: new Date(post.created_at).toLocaleString(),
+        })),
+      );
+    } catch (error) {
+      alert(error.message);
+    }
   }
 
-  function handleAddComment(event, postId) {
+  async function handleLike(postId) {
+    try {
+      const response = await fetch(
+        `http://127.0.0.1:8000/community/posts/${postId}/like`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      );
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.detail || "Unable to update like.");
+      }
+
+      setPosts((currentPosts) =>
+        currentPosts.map((post) =>
+          post.id === postId
+            ? {
+                ...post,
+                liked: result.liked,
+                likes: result.likes,
+              }
+            : post,
+        ),
+      );
+    } catch (error) {
+      alert(error.message);
+    }
+  }
+
+  async function handleAddComment(event, postId) {
     event.preventDefault();
 
     const commentText = (commentDrafts[postId] || "").trim();
+
     if (!commentText) return;
 
-    const comment = {
-      id: Date.now(),
-      name: "You",
-      text: commentText,
-    };
+    try {
+      const response = await fetch(
+        `http://127.0.0.1:8000/community/posts/${postId}/comments`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            content: commentText,
+          }),
+        },
+      );
 
-    setPosts((currentPosts) =>
-      currentPosts.map((post) =>
-        post.id === postId
-          ? { ...post, comments: [...post.comments, comment] }
-          : post,
-      ),
-    );
+      const result = await response.json();
 
-    setCommentDrafts((currentDrafts) => ({
-      ...currentDrafts,
-      [postId]: "",
-    }));
+      if (!response.ok) {
+        throw new Error(result.detail || "Unable to add comment.");
+      }
+
+      setPosts((currentPosts) =>
+        currentPosts.map((post) =>
+          post.id === postId
+            ? {
+                ...post,
+                comments: [...post.comments, result.comment],
+              }
+            : post,
+        ),
+      );
+
+      setCommentDrafts((currentDrafts) => ({
+        ...currentDrafts,
+        [postId]: "",
+      }));
+    } catch (error) {
+      alert(error.message);
+    }
   }
 
   return (
@@ -165,6 +329,42 @@ function Community({ onBack, onQuestionnaire, onCanteenDashboard }) {
 
             <div className="create-post-content">
               <label htmlFor="new-post">What's happening on campus?</label>
+              <label htmlFor="community-photo" className="photo-upload-button">
+                📷 Add Photo
+              </label>
+
+              <input
+                id="community-photo"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={handleImageSelect}
+                hidden
+              />
+              {imagePreview && (
+                <div className="image-preview">
+                  <img
+                    src={imagePreview}
+                    alt="Selected photo preview"
+                    style={{
+                      width: "100%",
+                      maxHeight: "250px",
+                      objectFit: "contain",
+                      marginTop: "10px",
+                    }}
+                  />
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      URL.revokeObjectURL(imagePreview);
+                      setSelectedImage(null);
+                      setImagePreview("");
+                    }}
+                  >
+                    Remove photo
+                  </button>
+                </div>
+              )}
               <textarea
                 id="new-post"
                 value={newPost}
@@ -195,6 +395,19 @@ function Community({ onBack, onQuestionnaire, onCanteenDashboard }) {
               </div>
 
               <p className="post-content">{post.content}</p>
+              {post.image_path && (
+                <img
+                  src={`http://127.0.0.1:8000${post.image_path}`}
+                  alt="Community post"
+                  style={{
+                    width: "100%",
+                    maxHeight: "400px",
+                    objectFit: "contain",
+                    borderRadius: "12px",
+                    marginTop: "12px",
+                  }}
+                />
+              )}
 
               <div className="post-actions">
                 <button

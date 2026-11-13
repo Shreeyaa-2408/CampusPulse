@@ -59,7 +59,7 @@ function CanteenDashboard({ onBack }) {
 
   useEffect(() => {
     if (loadingSummary || !mealCounts) return;
-
+    let cancelled = false;
     const getMLPrediction = async () => {
       try {
         setMlPredictionError("");
@@ -104,15 +104,22 @@ function CanteenDashboard({ onBack }) {
         // Add all four meal predictions
         const totalDemand = predictions.reduce((sum, value) => sum + value, 0);
 
-        setMlPredictedDemand(totalDemand);
+        if (!cancelled) {
+          setMlPredictedDemand(totalDemand);
+        }
       } catch (error) {
         console.error("ML Prediction Error:", error);
-        setMlPredictionError(error.message);
-        setMlPredictedDemand(null);
+        if (!cancelled) {
+          setMlPredictionError(error.message);
+          setMlPredictedDemand(null);
+        }
       }
     };
 
     getMLPrediction();
+    return () => {
+      cancelled = true;
+    };
   }, [mealCounts, loadingSummary]);
 
   useEffect(() => {

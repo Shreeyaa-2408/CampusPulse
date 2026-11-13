@@ -1,9 +1,9 @@
-
+import matplotlib.pyplot as plt
 import pandas as pd
 from pathlib import Path
 from sklearn.model_selection import train_test_split
 from sklearn.ensemble import RandomForestRegressor
-from sklearn.metrics import mean_absolute_error
+from sklearn.metrics import mean_absolute_error, r2_score
 import joblib
 
 # Project paths
@@ -56,6 +56,7 @@ model.fit(X_train, y_train)
 predictions = model.predict(X_test)
 
 mae = mean_absolute_error(y_test, predictions)
+r2 = r2_score(y_test, predictions)
 
 print("CampusPulse ML Model Training")
 print("-----------------------------")
@@ -64,6 +65,48 @@ print("Meal categories:", df["meal_type"].unique())
 print("Training records:", len(X_train))
 print("Testing records:", len(X_test))
 print("Mean Absolute Error:", round(mae, 2), "meals")
+print("R2 Score:", round(r2, 4))
+
+print("\nACTUAL VS PREDICTED MEALS SOLD")
+comparison = pd.DataFrame({
+    "Actual": y_test.values,
+    "Predicted": predictions.round(0).astype(int)
+})
+
+print(comparison.head(10))
+
+# Visualize actual vs predicted meals sold
+plt.figure(figsize=(8, 6))
+
+plt.scatter(
+    y_test,
+    predictions,
+    alpha=0.7
+)
+
+# Perfect prediction reference line
+minimum = min(y_test.min(), predictions.min())
+maximum = max(y_test.max(), predictions.max())
+
+plt.plot(
+    [minimum, maximum],
+    [minimum, maximum],
+    linestyle="--"
+)
+
+plt.savefig(
+    PROJECT_DIR / "ml_model" / "actual_vs_predicted.png",
+    dpi=300,
+    bbox_inches="tight"
+)
+
+plt.xlabel("Actual Meals Sold")
+plt.ylabel("Predicted Meals Sold")
+plt.title("CampusPulse - Actual vs Predicted Demand")
+
+plt.grid(True)
+plt.tight_layout()
+plt.show()
 
 # Save model and feature columns together
 joblib.dump(

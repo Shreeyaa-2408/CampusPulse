@@ -5,18 +5,37 @@ function Login({ onSignup, onBack, onLogin })  {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  function handleLogin(event) {
-    event.preventDefault();
+  
+async function handleLogin(event) {
+  event.preventDefault();
 
-    if (!email.trim() || !password) {
-      alert("Please enter your student email and password.");
-      return;
+  try {
+    const response = await fetch("http://127.0.0.1:8000/login", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        email,
+        password
+      })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.detail || "Login failed.");
     }
 
     if (onLogin) {
-      onLogin();
+      onLogin(result);
     }
+
+  } catch (error) {
+    alert(error.message || "Unable to connect to the server.");
   }
+}
+
 
   return (
     <main className="login-page">

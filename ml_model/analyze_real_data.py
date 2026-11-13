@@ -1,4 +1,5 @@
 import pandas as pd
+import joblib
 
 # Load actual CampusPulse data
 data = pd.read_csv(
@@ -159,4 +160,57 @@ plt.ylabel("Meals Sold")
 plt.title("Student Responses vs Meals Sold (Synthetic Data)")
 
 plt.grid(True)
+plt.show()
+
+# Yes responses vs meals sold
+
+plt.figure(figsize=(8, 5))
+
+plt.scatter(
+    synthetic_daily["yes_count"],
+    synthetic_daily["meals_sold"]
+)
+
+plt.xlabel("Yes Responses")
+plt.ylabel("Meals Sold")
+plt.title("Yes Responses vs Meals Sold (Synthetic Data)")
+
+plt.grid(True)
+plt.show()
+
+# FEATURE IMPORTANCE ANALYSIS
+
+model_data = joblib.load("ml_model.pkl")
+
+trained_model = model_data["model"]
+feature_columns = model_data["feature_columns"]
+
+importance_df = pd.DataFrame({
+    "Feature": feature_columns,
+    "Importance": trained_model.feature_importances_
+})
+
+importance_df = importance_df.sort_values(
+    by="Importance",
+    ascending=False
+)
+
+print("\nFEATURE IMPORTANCE")
+print(importance_df)
+
+# Plot feature importance
+
+plt.figure(figsize=(9, 5))
+
+plt.barh(
+    importance_df["Feature"],
+    importance_df["Importance"]
+)
+
+plt.xlabel("Importance Score")
+plt.ylabel("Features")
+plt.title("Random Forest Feature Importance")
+
+plt.gca().invert_yaxis()
+plt.tight_layout()
 plt.show()

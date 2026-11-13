@@ -392,3 +392,26 @@
     font-size: 11px;
   }
 }
+.photo-upload-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 1px solid #dce8e2;
+  border-radius: 10px;
+  background: #f2f8f4;
+  color: #24734b;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.photo-upload-button:hover {
+  background: #e3f1e8;
+  border-color: #24734b;
+}
+
+.photo-upload-button:active {
+  transform: scale(0.97);
+}

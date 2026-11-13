@@ -9,12 +9,33 @@ import CanteenDashboard from "./CanteenDashboard";
 function App() {
   const [currentPage, setCurrentPage] = useState("home");
 
+  const [student, setStudent] = useState(() => {
+    const savedStudent = sessionStorage.getItem("campuspulse_student");
+    return savedStudent ? JSON.parse(savedStudent) : null;
+  });
+
+  const [token, setToken] = useState(() => {
+    return sessionStorage.getItem("campuspulse_token") || "";
+  });
+
+  function handleLogin(result) {
+    sessionStorage.setItem("campuspulse_token", result.access_token);
+    sessionStorage.setItem(
+      "campuspulse_student",
+      JSON.stringify(result.student),
+    );
+
+    setToken(result.access_token);
+    setStudent(result.student);
+    setCurrentPage("questionnaire");
+  }
+
   if (currentPage === "login") {
     return (
       <Login
         onSignup={() => setCurrentPage("signup")}
         onBack={() => setCurrentPage("home")}
-        onLogin={() => setCurrentPage("questionnaire")}
+        onLogin={handleLogin}
       />
     );
   }
@@ -28,6 +49,8 @@ function App() {
         onBack={() => setCurrentPage("home")}
         onQuestionnaire={() => setCurrentPage("questionnaire")}
         onCanteenDashboard={() => setCurrentPage("canteen")}
+        student={student}
+        token={token}
       />
     );
   }

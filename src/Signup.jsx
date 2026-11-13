@@ -8,32 +8,42 @@ function Signup({ onBackToLogin }) {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
 
-  function handleSignup(event) {
-    event.preventDefault();
+ 
+async function handleSignup(event) {
+  event.preventDefault();
 
-    if (
-      !name.trim() ||
-      !email.trim() ||
-      !studentId.trim() ||
-      !password ||
-      !confirmPassword
-    ) {
-      alert("Please fill in all fields.");
-      return;
-    }
-
-    if (password.length < 8) {
-      alert("Password must be at least 8 characters.");
-      return;
-    }
-
-    if (password !== confirmPassword) {
-      alert("Passwords do not match.");
-      return;
-    }
-
-    alert("Signup form works! Account creation will be added later.");
+  if (password !== confirmPassword) {
+    alert("Passwords do not match!");
+    return;
   }
+
+  try {
+    const response = await fetch("http://127.0.0.1:8000/signup", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        name,
+        email,
+        student_id: studentId,
+        password
+      })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.detail || "Signup failed.");
+    }
+
+    alert("Account created successfully!");
+    onBackToLogin();
+
+  } catch (error) {
+    alert(error.message || "Unable to connect to the server.");
+  }
+}
 
   return (
     <main className="signup-page">
