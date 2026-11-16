@@ -37,3 +37,7 @@ venv/
 
 # CampusPulse private actual data
 campuspulse_daily_data.csv
+
+# Uploaded media and generated ML output
+backend/uploads/
+ml_model/actual_vs_predicted.png

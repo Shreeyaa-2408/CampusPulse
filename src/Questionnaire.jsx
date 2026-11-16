@@ -6,6 +6,8 @@ function Questionnaire({ onBack, onCommunity }) {
   const [meal, setMeal] = useState("");
   const [time, setTime] = useState("");
   const [food, setFood] = useState("");
+  const [step, setStep] = useState(1);
+
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -15,22 +17,20 @@ function Questionnaire({ onBack, onCommunity }) {
     setError("");
 
     if (!meal || !time || !food) {
-      setError("Please answer all the questions.");
+      setError("Please complete all three steps.");
       return;
     }
 
     setLoading(true);
 
-    // Format today's date using the browser's local date.
     const now = new Date();
+
     const mealDate = [
       now.getFullYear(),
       String(now.getMonth() + 1).padStart(2, "0"),
       String(now.getDate()).padStart(2, "0"),
     ].join("-");
 
-    // The backend currently accepts breakfast, lunch, or dinner.
-    // Map snacks to lunch until the database supports snacks.
     const mealType = time === "snacks" ? "lunch" : time;
 
     const responseData = {
@@ -61,6 +61,7 @@ function Questionnaire({ onBack, onCommunity }) {
       }
 
       setSubmitted(true);
+
     } catch (err) {
       console.error("Questionnaire submission failed:", err);
       setError(
@@ -71,37 +72,45 @@ function Questionnaire({ onBack, onCommunity }) {
     }
   }
 
+  function resetQuestionnaire() {
+    setMeal("");
+    setTime("");
+    setFood("");
+    setStep(1);
+    setSubmitted(false);
+    setError("");
+  }
+
   if (submitted) {
     return (
       <main className="questionnaire-page">
         <section className="questionnaire-card success-card">
           <div className="questionnaire-icon">✓</div>
-          <p className="questionnaire-eyebrow">RESPONSE RECORDED</p>
-          <h1>Thanks for sharing!</h1>
+
+          <p className="questionnaire-eyebrow">
+            RESPONSE RECORDED
+          </p>
+
+          <h1>You're all set!</h1>
+
           <p>
-            Your response can help CampusPulse estimate daily canteen demand.
+            Thanks for checking in. Your response helps CampusPulse
+            make your campus canteen smarter and reduce food waste.
           </p>
 
           <button
             className="questionnaire-button"
-            onClick={() => {
-              setMeal("");
-              setTime("");
-              setFood("");
-              setSubmitted(false);
-              setError("");
-            }}
+            onClick={resetQuestionnaire}
           >
             Submit another response
           </button>
 
           <button
-            type="button"
             className="questionnaire-button"
             onClick={onCommunity}
             style={{ marginTop: "12px" }}
           >
-            Visit the student community →
+            Visit student community →
           </button>
 
           <button
@@ -118,6 +127,7 @@ function Questionnaire({ onBack, onCommunity }) {
   return (
     <main className="questionnaire-page">
       <section className="questionnaire-card">
+
         <button
           type="button"
           className="questionnaire-back"
@@ -126,102 +136,213 @@ function Questionnaire({ onBack, onCommunity }) {
           ← Back
         </button>
 
-        <p className="questionnaire-eyebrow">
-          YOUR DAILY CAMPUS CHECK-IN
-        </p>
+        <div className="checkin-header">
+          <p className="questionnaire-eyebrow">
+            CAMPUSPULSE DAILY CHECK-IN
+          </p>
 
-        <h1>What's your food plan today?</h1>
+          <h1>Let's talk food!</h1>
 
-        <p className="questionnaire-description">
-          A few quick answers can help reduce food waste in your college
-          canteen.
-        </p>
+          <p className="questionnaire-description">
+            A few quick choices can help your canteen
+            prepare smarter and waste less.
+          </p>
+        </div>
+
+        {/* PROGRESS INDICATOR */}
+
+        <div className="questionnaire-progress">
+          <div className="progress-label">
+            <span>YOUR FOOD CHECK-IN</span>
+            <span>0{step} / 03</span>
+          </div>
+
+          <div className="progress-track">
+            <div
+              className="progress-fill"
+              style={{ width: `${(step / 3) * 100}%` }}
+            />
+          </div>
+        </div>
 
         <form onSubmit={handleSubmit}>
-          <fieldset className="question-group">
-            <legend>
-              1. Are you planning to eat at the college canteen today?
-            </legend>
 
-            {[
-              ["yes", "Yes, definitely"],
-              ["maybe", "Maybe, I'm not sure"],
-              ["no", "No, I'll eat elsewhere"],
-            ].map(([value, label]) => (
-              <label className="option" key={value}>
-                <input
-                  type="radio"
-                  name="meal"
-                  value={value}
-                  checked={meal === value}
-                  onChange={(event) => setMeal(event.target.value)}
-                />
-                <span>{label}</span>
-              </label>
-            ))}
-          </fieldset>
+          {/* STEP 1 */}
 
-          <fieldset className="question-group">
-            <legend>2. Which meal might you have there?</legend>
+          {step === 1 && (
+            <div className="question-step">
+              <p className="step-number">STEP 01</p>
 
-            {[
-              ["breakfast", "Breakfast"],
-              ["lunch", "Lunch"],
-              ["snacks", "Snacks"],
-              ["dinner", "Dinner"],
-            ].map(([value, label]) => (
-              <label className="option" key={value}>
-                <input
-                  type="radio"
-                  name="time"
-                  value={value}
-                  checked={time === value}
-                  onChange={(event) => setTime(event.target.value)}
-                />
-                <span>{label}</span>
-              </label>
-            ))}
-          </fieldset>
+              <h2>Are you visiting the canteen today?</h2>
 
-          <fieldset className="question-group">
-            <legend>3. How certain are you about your plan?</legend>
+              <p className="step-description">
+                Tell us what your food plans look like.
+              </p>
 
-            {[
-              ["certain", "Very certain"],
-              ["likely", "Probably"],
-              ["unsure", "Still deciding"],
-            ].map(([value, label]) => (
-              <label className="option" key={value}>
-                <input
-                  type="radio"
-                  name="food"
-                  value={value}
-                  checked={food === value}
-                  onChange={(event) => setFood(event.target.value)}
-                />
-                <span>{label}</span>
-              </label>
-            ))}
-          </fieldset>
+              <div className="visual-options">
+
+                {[
+                  ["yes", "😋", "Yes, definitely!", "Count me in for a meal."],
+                  ["maybe", "🤔", "Maybe, not sure", "I'll decide a little later."],
+                  ["no", "🏠", "No, not today", "I have other food plans."],
+                ].map(([value, emoji, title, description]) => (
+                  <button
+                    type="button"
+                    key={value}
+                    className={`visual-option ${meal === value ? "selected" : ""}`}
+                    onClick={() => setMeal(value)}
+                  >
+                    <span className="option-emoji">{emoji}</span>
+
+                    <span className="option-content">
+                      <strong>{title}</strong>
+                      <small>{description}</small>
+                    </span>
+
+                    <span className="option-check">
+                      {meal === value ? "✓" : "○"}
+                    </span>
+                  </button>
+                ))}
+
+              </div>
+            </div>
+          )}
+
+          {/* STEP 2 */}
+
+          {step === 2 && (
+            <div className="question-step">
+              <p className="step-number">STEP 02</p>
+
+              <h2>What are you in the mood for?</h2>
+
+              <p className="step-description">
+                Choose the meal you're most likely to have.
+              </p>
+
+              <div className="meal-options">
+
+                {[
+                  ["breakfast", "🌅", "Breakfast", "Start your day"],
+                  ["lunch", "🍛", "Lunch", "Midday meal"],
+                  ["snacks", "🥪", "Snacks", "Something light"],
+                  ["dinner", "🌙", "Dinner", "End your day"],
+                ].map(([value, emoji, title, description]) => (
+                  <button
+                    type="button"
+                    key={value}
+                    className={`meal-option ${time === value ? "selected" : ""}`}
+                    onClick={() => setTime(value)}
+                  >
+                    <span className="meal-emoji">{emoji}</span>
+                    <strong>{title}</strong>
+                    <small>{description}</small>
+                  </button>
+                ))}
+
+              </div>
+            </div>
+          )}
+
+          {/* STEP 3 */}
+
+          {step === 3 && (
+            <div className="question-step">
+              <p className="step-number">STEP 03</p>
+
+              <h2>How sure are you about your plan?</h2>
+
+              <p className="step-description">
+                Plans change! We just want to understand how likely
+                you are to visit.
+              </p>
+
+              <div className="visual-options">
+
+                {[
+                  ["certain", "💚", "Very certain", "My plan is confirmed."],
+                  ["likely", "🙂", "Probably", "There's a good chance."],
+                  ["unsure", "🤷", "Still deciding", "I haven't made up my mind."],
+                ].map(([value, emoji, title, description]) => (
+                  <button
+                    type="button"
+                    key={value}
+                    className={`visual-option ${food === value ? "selected" : ""}`}
+                    onClick={() => setFood(value)}
+                  >
+                    <span className="option-emoji">{emoji}</span>
+
+                    <span className="option-content">
+                      <strong>{title}</strong>
+                      <small>{description}</small>
+                    </span>
+
+                    <span className="option-check">
+                      {food === value ? "✓" : "○"}
+                    </span>
+                  </button>
+                ))}
+
+              </div>
+            </div>
+          )}
 
           {error && (
-            <p role="alert" style={{ color: "red" }}>
+            <p className="questionnaire-error" role="alert">
               {error}
             </p>
           )}
 
-          <button
-            type="submit"
-            className="questionnaire-button"
-            disabled={loading}
-          >
-            {loading ? "Saving your answers..." : "Submit my answers →"}
-          </button>
+          {/* NAVIGATION BUTTONS */}
+
+          <div className="step-navigation">
+
+            {step > 1 && (
+              <button
+                type="button"
+                className="step-back-button"
+                onClick={() => {
+                  setError("");
+                  setStep(step - 1);
+                }}
+              >
+                ← Previous
+              </button>
+            )}
+
+            {step < 3 ? (
+              <button
+                type="button"
+                className="questionnaire-button"
+                disabled={
+                  (step === 1 && !meal) ||
+                  (step === 2 && !time)
+                }
+                onClick={() => {
+                  setError("");
+                  setStep(step + 1);
+                }}
+              >
+                Continue →
+              </button>
+            ) : (
+              <button
+                type="submit"
+                className="questionnaire-button"
+                disabled={!food || loading}
+              >
+                {loading ? "Saving your response..." : "Submit my response →"}
+              </button>
+            )}
+
+          </div>
         </form>
 
         <p className="questionnaire-note">
-          Your answers are for the CampusPulse food-demand project.
+          Your answers help make CampusPulse smarter, one meal at a time.
         </p>
+
       </section>
     </main>
   );

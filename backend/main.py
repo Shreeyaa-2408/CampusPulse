@@ -404,6 +404,7 @@ def create_community_post(
 
 # Create a community post with an optional photo
 
+
 @app.post("/community/posts/photo")
 async def create_community_photo_post(
     content: str = Form(""),
@@ -412,41 +413,48 @@ async def create_community_photo_post(
 ):
     content = content.strip()
 
-    allowed_types = ["image/jpeg", "image/png", "image/webp"]
+    allowed_types = {
+        "image/jpeg": ".jpg",
+        "image/png": ".png",
+        "image/webp": ".webp",
+        "video/mp4": ".mp4",
+        "video/webm": ".webm",
+        "video/quicktime": ".mov"
+    }
 
     if image.content_type not in allowed_types:
         raise HTTPException(
             status_code=400,
-            detail="Only JPG, PNG and WEBP images are allowed."
+            detail="Only JPG, PNG, WEBP, MP4, WEBM and MOV files are allowed."
         )
 
-    image_data = await image.read()
+    file_data = await image.read()
 
-    if len(image_data) > 5 * 1024 * 1024:
+    is_video = image.content_type.startswith("video/")
+
+    max_size = 600 * 1024 * 1024 if is_video else 5 * 1024 * 1024
+
+    if len(file_data) > max_size:
         raise HTTPException(
             status_code=400,
-            detail="Image size must be below 5 MB."
+            detail="Videos must be below 600 MB and images below 5 MB."
         )
 
-    if not content and not image_data:
+    if not content and not file_data:
         raise HTTPException(
             status_code=400,
-            detail="Add text or a photo to your post."
+            detail="Add text or a media file to your post."
         )
 
-    extension = {
-        "image/jpeg": ".jpg",
-        "image/png": ".png",
-        "image/webp": ".webp"
-    }[image.content_type]
+    extension = allowed_types[image.content_type]
 
     filename = f"{uuid4().hex}{extension}"
     file_path = UPLOAD_DIR / filename
 
     with open(file_path, "wb") as file:
-        file.write(image_data)
+        file.write(file_data)
 
-    image_path = f"/uploads/{filename}"
+    media_path = f"/uploads/{filename}"
 
     try:
         with engine.begin() as connection:
@@ -459,7 +467,7 @@ async def create_community_photo_post(
                 {
                     "student_id": student["id"],
                     "content": content,
-                    "image_path": image_path
+                    "image_path": media_path
                 }
             )
 
@@ -469,14 +477,17 @@ async def create_community_photo_post(
         file_path.unlink(missing_ok=True)
         raise HTTPException(
             status_code=500,
-            detail="Unable to save photo post."
+            detail="Unable to save media post."
         )
 
     return {
-        "message": "Photo post created successfully!",
+        "message": "Media post created successfully!",
         "post_id": post_id,
-        "image_path": image_path
+        "image_path": media_path,
+        "media_type": "video" if is_video else "image"
     }
+
+# Get community posts
 
 # Get community posts
 
@@ -486,25 +497,30 @@ def get_community_posts(
 ):
     query = text("""
         SELECT
-            p.id,
-            p.content,
-            p.image_path,
-            p.created_at,
+            cp.id,
+            cp.content,
+            cp.image_path,
+            cp.created_at,
             s.name,
-            (
-                SELECT COUNT(*)
-                FROM post_likes pl
-                WHERE pl.post_id = p.id
-            ) AS likes,
-            EXISTS (
-                SELECT 1
-                FROM post_likes pl
-                WHERE pl.post_id = p.id
-                  AND pl.student_id = :student_id
+            COUNT(DISTINCT pl.id) AS likes,
+            MAX(
+                CASE
+                    WHEN pl.student_id = :student_id THEN 1
+                    ELSE 0
+                END
             ) AS liked
-        FROM community_posts p
-        JOIN students s ON p.student_id = s.id
-        ORDER BY p.created_at DESC, p.id DESC
+        FROM community_posts cp
+        JOIN students s
+            ON cp.student_id = s.id
+        LEFT JOIN post_likes pl
+            ON cp.id = pl.post_id
+        GROUP BY
+            cp.id,
+            cp.content,
+            cp.image_path,
+            cp.created_at,
+            s.name
+        ORDER BY cp.created_at DESC, cp.id DESC
     """)
 
     with engine.connect() as connection:
@@ -513,39 +529,211 @@ def get_community_posts(
             {"student_id": student["id"]}
         ).mappings().all()
 
-        feed = []
+        result = []
 
         for post in posts:
-            comment_query = text("""
-                SELECT
-                    c.id,
-                    c.content AS text,
-                    s.name
-                FROM post_comments c
-                JOIN students s ON c.student_id = s.id
-                WHERE c.post_id = :post_id
-                ORDER BY c.created_at ASC, c.id ASC
-            """)
-
             comments = connection.execute(
-                comment_query,
+                text("""
+                    SELECT
+                        pc.id,
+                        pc.content AS text,
+                        s.name
+                    FROM post_comments pc
+                    JOIN students s
+                        ON pc.student_id = s.id
+                    WHERE pc.post_id = :post_id
+                    ORDER BY pc.id ASC
+                """),
                 {"post_id": post["id"]}
             ).mappings().all()
 
-            feed.append({
-                "id": post["id"],
-                "name": post["name"],
-                "content": post["content"],
-                "image_path": post["image_path"],
-                "created_at": post["created_at"],
-                "likes": post["likes"],
+            result.append({
+                **dict(post),
                 "liked": bool(post["liked"]),
                 "comments": [dict(comment) for comment in comments]
             })
 
-    return feed
+    return result
+# Search registered students
+
+@app.get("/students/search")
+def search_students(
+    q: str = "",
+    student: dict = Depends(get_current_student)
+):
+    search_term = q.strip()
+
+    if len(search_term) < 2:
+        return []
+
+    query = text("""
+        SELECT id, name
+        FROM students
+        WHERE name LIKE :search_term
+          AND id != :current_student_id
+        ORDER BY name ASC
+        LIMIT 20
+    """)
+
+    with engine.connect() as connection:
+        students = connection.execute(
+            query,
+            {
+                "search_term": f"%{search_term}%",
+                "current_student_id": student["id"]
+            }
+        ).mappings().all()
+
+    return [dict(s) for s in students]
+
+
+# View a student's profile
+
+
+# View the logged-in student's own profile
+
+@app.get("/students/me/profile")
+def get_my_profile(
+    current_student: dict = Depends(get_current_student)
+):
+    with engine.connect() as connection:
+
+        # Get logged-in student's information
+        student = connection.execute(
+            text("""
+                SELECT id, name, email, student_id, about, created_at
+                FROM students
+                WHERE id = :student_id
+            """),
+            {"student_id": current_student["id"]}
+        ).mappings().first()
+
+        if not student:
+            raise HTTPException(
+                status_code=404,
+                detail="Student profile not found."
+            )
+
+        # Get the student's own community posts
+        posts = connection.execute(
+            text("""
+                SELECT
+                    id,
+                    content,
+                    image_path,
+                    created_at
+                FROM community_posts
+                WHERE student_id = :student_id
+                ORDER BY created_at DESC, id DESC
+            """),
+            {"student_id": current_student["id"]}
+        ).mappings().all()
+
+    return {
+        "student": dict(student),
+        "posts": [dict(post) for post in posts]
+    }
+
 
 # Like or unlike a community post
+# Delete the logged-in student's own community post
+
+@app.delete("/community/posts/{post_id}")
+def delete_community_post(
+    post_id: int,
+    student: dict = Depends(get_current_student)
+):
+    with engine.begin() as connection:
+
+        # Check that the post belongs to the logged-in student
+        post = connection.execute(
+            text("""
+                SELECT id, image_path
+                FROM community_posts
+                WHERE id = :post_id
+                  AND student_id = :student_id
+            """),
+            {
+                "post_id": post_id,
+                "student_id": student["id"]
+            }
+        ).mappings().first()
+
+        if not post:
+            raise HTTPException(
+                status_code=404,
+                detail="Post not found or you do not have permission to delete it."
+            )
+
+        # Delete associated likes and comments
+        connection.execute(
+            text("DELETE FROM post_likes WHERE post_id = :post_id"),
+            {"post_id": post_id}
+        )
+
+        connection.execute(
+            text("DELETE FROM post_comments WHERE post_id = :post_id"),
+            {"post_id": post_id}
+        )
+
+        # Delete the post
+        connection.execute(
+            text("""
+                DELETE FROM community_posts
+                WHERE id = :post_id
+                  AND student_id = :student_id
+            """),
+            {
+                "post_id": post_id,
+                "student_id": student["id"]
+            }
+        )
+
+    # Delete the uploaded media file, if one exists
+    if post["image_path"]:
+        filename = Path(post["image_path"]).name
+        file_path = UPLOAD_DIR / filename
+        file_path.unlink(missing_ok=True)
+
+    return {
+        "message": "Post deleted successfully!"
+    }
+# Update the logged-in student's About section
+
+class StudentAboutInput(BaseModel):
+    about: str
+
+
+@app.put("/students/me/about")
+def update_my_about(
+    data: StudentAboutInput,
+    student: dict = Depends(get_current_student)
+):
+    about = data.about.strip()
+
+    if len(about) > 300:
+        raise HTTPException(
+            status_code=400,
+            detail="About section cannot exceed 300 characters."
+        )
+
+    with engine.begin() as connection:
+        connection.execute(
+            text("""
+                UPDATE students
+                SET about = :about
+                WHERE id = :student_id
+            """),
+            {
+                "about": about,
+                "student_id": student["id"]
+            }
+        )
+
+    return {
+        "message": "About section updated successfully!",
+        "about": about
+    }
 
 @app.post("/community/posts/{post_id}/like")
 def toggle_post_like(

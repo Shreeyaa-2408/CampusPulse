@@ -66,8 +66,8 @@ function App() {
     return <CanteenDashboard onBack={() => setCurrentPage("community")} />;
   }
   return (
-    <div className="app">
-      <nav className="navbar">
+  <div className="app">
+    <nav className="navbar">
         <h2 className="logo">
           Campus<span>Pulse</span>
         </h2>
