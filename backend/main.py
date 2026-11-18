@@ -1027,6 +1027,7 @@ def demand_summary():
 
 
 
+
 @app.post("/canteen-results")
 def save_canteen_results(data: CanteenResultsInput):
     if data.meals_prepared < 0 or data.meals_sold < 0 or data.leftovers < 0:
@@ -1051,25 +1052,22 @@ def save_canteen_results(data: CanteenResultsInput):
         INSERT INTO canteen_daily_results
         (record_date, meals_prepared, meals_sold, leftovers)
         VALUES (:record_date, :meals_prepared, :meals_sold, :leftovers)
+        ON DUPLICATE KEY UPDATE
+            meals_prepared = VALUES(meals_prepared),
+            meals_sold = VALUES(meals_sold),
+            leftovers = VALUES(leftovers)
     """)
 
-    try:
-        with engine.begin() as connection:
-            connection.execute(query, {
-                "record_date": date.today(),
-                "meals_prepared": data.meals_prepared,
-                "meals_sold": data.meals_sold,
-                "leftovers": data.leftovers
-            })
-
-    except IntegrityError:
-        raise HTTPException(
-            status_code=409,
-            detail="Today's canteen results have already been submitted."
-        )
+    with engine.begin() as connection:
+        connection.execute(query, {
+            "record_date": date.today(),
+            "meals_prepared": data.meals_prepared,
+            "meals_sold": data.meals_sold,
+            "leftovers": data.leftovers
+        })
 
     return {
-        "message": "Canteen results saved successfully!"
+        "message": "Canteen results saved or updated successfully!"
     }
 
 

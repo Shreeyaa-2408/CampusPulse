@@ -374,10 +374,10 @@ function Community({
             <div className="community-nav-actions">
               <button
                 type="button"
-                className="community-nav-button"
+                className="community-back-button"
                 onClick={() => setShowProfile(false)}
               >
-                ← Back to Community
+                <span>←</span> Back to Community
               </button>
             </div>
           </header>
@@ -387,11 +387,30 @@ function Community({
               <p>Loading your profile...</p>
             ) : profile ? (
               <>
-                <div className="profile-top-section">
-                  {/* LEFT: PERSONAL PROFILE CARD */}
-                  <section className="my-profile-card">
-                    <div className="profile-personal-info">
-                      <div className="my-profile-avatar">
+                {/* INSTAGRAM-STYLE PROFILE */}
+
+                {/* REDESIGNED STUDENT PROFILE */}
+
+                <div className="instagram-profile cp-profile-redesign">
+                  {/* PROFILE HERO */}
+                  <section className="cp-profile-hero">
+                    <div className="cp-profile-cover">
+                      <div className="cp-cover-orb cp-cover-orb-one"></div>
+                      <div className="cp-cover-orb cp-cover-orb-two"></div>
+
+                      <div className="cp-cover-label">
+                        <span className="cp-cover-symbol">✳</span>
+                        CAMPUSPULSE / STUDENT SPACE
+                      </div>
+
+                      <div className="cp-cover-message">
+                        <span>YOUR CAMPUS. YOUR STORY.</span>
+                        <h2>A little space to belong.</h2>
+                      </div>
+                    </div>
+
+                    <div className="cp-identity">
+                      <div className="cp-avatar">
                         {profile.student.name
                           .split(" ")
                           .map((part) => part[0])
@@ -400,90 +419,203 @@ function Community({
                           .toUpperCase()}
                       </div>
 
-                      <h1>{profile.student.name}</h1>
-                      <p>{profile.student.email}</p>
-                      <p>College ID: {profile.student.student_id}</p>
-                      <span>CampusPulse Student</span>
+                      <div className="cp-identity-content">
+                        <div className="cp-name-line">
+                          <div>
+                            <span className="cp-section-label">
+                              STUDENT PROFILE
+                            </span>
+                            <h1>{profile.student.name}</h1>
+                          </div>
+
+                          <span className="cp-student-badge">
+                            <span>✓</span> Student
+                          </span>
+                        </div>
+
+                        <p className="cp-introduction">
+                          Making memories, one campus moment at a time 🌿
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* STATISTICS */}
+                    <div className="cp-profile-stats">
+                      <div className="cp-stat">
+                        <strong>{profile.posts.length}</strong>
+                        <span>Posts shared</span>
+                      </div>
+
+                      <div className="cp-stat">
+                        <strong>Student</strong>
+                        <span>Community member</span>
+                      </div>
+
+                      <div className="cp-stat">
+                        <strong>✳</strong>
+                        <span>CampusPulse</span>
+                      </div>
                     </div>
                   </section>
 
-                  {/* RIGHT: ABOUT YOURSELF CARD */}
-                  <div className="profile-about">
-                    <h2>About Yourself</h2>
+                  {/* PROFILE INFORMATION AND ABOUT */}
+                  <section className="cp-profile-information">
+                    <div className="cp-information-card">
+                      <div className="cp-card-heading">
+                        <div>
+                          <span className="cp-section-label">
+                            PERSONAL DETAILS
+                          </span>
+                          <h2>Profile Information</h2>
+                        </div>
+                        <span className="cp-heading-icon">⌘</span>
+                      </div>
 
-                    <textarea
-                      value={aboutDraft}
-                      onChange={(event) => setAboutDraft(event.target.value)}
-                      maxLength={300}
-                      rows={5}
-                      placeholder="Tell your campus community a little about yourself..."
-                    />
+                      <div className="cp-detail-item">
+                        <div className="cp-detail-icon">✉</div>
+                        <div>
+                          <span>Email Address</span>
+                          <strong>{profile.student.email}</strong>
+                        </div>
+                      </div>
 
-                    <div className="profile-about-footer">
-                      <span>{aboutDraft.length}/300</span>
+                      <div className="cp-detail-divider"></div>
 
-                      <button
-                        type="button"
-                        onClick={handleSaveAbout}
-                        disabled={aboutSaving}
-                      >
-                        {aboutSaving ? "Saving..." : "Save About"}
-                      </button>
+                      <div className="cp-detail-item">
+                        <div className="cp-detail-icon">▤</div>
+                        <div>
+                          <span>College ID</span>
+                          <strong>{profile.student.student_id}</strong>
+                        </div>
+                      </div>
+
+                      <div className="cp-information-note">
+                        <span>✳</span>
+                        Your student identity on CampusPulse.
+                      </div>
                     </div>
-                  </div>
-                </div>
 
-                {/* MY POSTS */}
-                <section className="my-profile-posts">
-                  <h2>My Posts</h2>
+                    <div className="cp-about-card">
+                      <div className="cp-card-heading">
+                        <div>
+                          <span className="cp-section-label">
+                            LET PEOPLE KNOW YOU
+                          </span>
+                          <h2>About Yourself</h2>
+                        </div>
+                        <span className="cp-heading-icon">✎</span>
+                      </div>
 
-                  {profile.posts.length === 0 ? (
-                    <p>You haven't shared any posts yet.</p>
-                  ) : (
-                    profile.posts.map((post) => (
-                      <article className="community-post" key={post.id}>
-                        <p className="post-content">{post.content}</p>
+                      <p className="cp-about-description">
+                        Introduce yourself to your campus community. Share your
+                        interests, thoughts or anything you'd like others to
+                        know.
+                      </p>
 
-                        {post.image_path &&
-                          (isVideoFile(post.image_path) ? (
-                            <video
-                              src={`http://127.0.0.1:8000${post.image_path}`}
-                              controls
-                              style={{
-                                width: "100%",
-                                maxHeight: "400px",
-                              }}
-                            />
-                          ) : (
-                            <img
-                              src={`http://127.0.0.1:8000${post.image_path}`}
-                              alt="My post"
-                              style={{
-                                width: "100%",
-                                maxHeight: "400px",
-                                objectFit: "contain",
-                              }}
-                            />
-                          ))}
+                      <textarea
+                        value={aboutDraft}
+                        onChange={(event) => setAboutDraft(event.target.value)}
+                        maxLength={300}
+                        rows={4}
+                        placeholder="A little about me..."
+                      />
 
-                        <span>
-                          {new Date(post.created_at).toLocaleString()}
-                        </span>
+                      <div className="cp-about-footer">
+                        <span>{aboutDraft.length}/300 characters</span>
 
                         <button
                           type="button"
-                          className="profile-post-delete"
-                          onClick={() => handleDeletePost(post.id)}
-                          disabled={deletingPostId === post.id}
+                          onClick={handleSaveAbout}
+                          disabled={aboutSaving}
                         >
-                          {deletingPostId === post.id
-                            ? "Deleting..."
-                            : "Delete post"}
+                          {aboutSaving ? "Saving..." : "Save changes →"}
                         </button>
-                      </article>
-                    ))
-                  )}
-                </section>
+                      </div>
+                    </div>
+                  </section>
+
+                  {/* MY POSTS */}
+                  <section className="cp-my-posts">
+                    <div className="cp-posts-heading">
+                      <div>
+                        <span className="cp-section-label">
+                          YOUR CAMPUS MOMENTS
+                        </span>
+                        <h2>My Posts</h2>
+                        <p>
+                          A collection of moments you've shared with your
+                          community.
+                        </p>
+                      </div>
+
+                      <div className="cp-post-total">
+                        <strong>{profile.posts.length}</strong>
+                        <span>POSTS</span>
+                      </div>
+                    </div>
+
+                    <div className="cp-posts-divider"></div>
+
+                    {profile.posts.length === 0 ? (
+                      <div className="cp-empty-posts">
+                        <div className="cp-empty-icon">▦</div>
+                        <h3>Your story starts here.</h3>
+                        <p>
+                          Share your first campus moment and it will appear
+                          here.
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="cp-post-grid">
+                        {profile.posts.map((post) => (
+                          <article className="cp-post-card" key={post.id}>
+                            <div className="cp-post-media">
+                              {post.image_path ? (
+                                isVideoFile(post.image_path) ? (
+                                  <video
+                                    src={`http://127.0.0.1:8000${post.image_path}`}
+                                    controls
+                                    preload="metadata"
+                                  />
+                                ) : (
+                                  <img
+                                    src={`http://127.0.0.1:8000${post.image_path}`}
+                                    alt="My post"
+                                  />
+                                )
+                              ) : (
+                                <div className="cp-text-post">
+                                  <span>✳</span>
+                                  <p>{post.content}</p>
+                                </div>
+                              )}
+                            </div>
+
+                            <div className="cp-post-card-footer">
+                              <span>
+                                {new Date(post.created_at).toLocaleDateString()}
+                              </span>
+
+                              {post.image_path && post.content && (
+                                <p>{post.content}</p>
+                              )}
+
+                              <button
+                                type="button"
+                                onClick={() => handleDeletePost(post.id)}
+                                disabled={deletingPostId === post.id}
+                              >
+                                {deletingPostId === post.id
+                                  ? "Deleting..."
+                                  : "Delete post"}
+                              </button>
+                            </div>
+                          </article>
+                        ))}
+                      </div>
+                    )}
+                  </section>
+                </div>
               </>
             ) : (
               <p>Unable to display your profile.</p>
