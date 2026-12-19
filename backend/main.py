@@ -889,7 +889,7 @@ def database_check():
 class QuestionnaireInput(BaseModel):
     student_identifier: str | None = None
     meal_date: date
-    meal_type: Literal["breakfast", "lunch", "dinner"] = "lunch"
+    meal_type: Literal["breakfast", "lunch", "snacks", "dinner"] = "lunch"
     plans_to_eat: Literal["yes", "maybe", "no"]
 
 class CanteenResultsInput(BaseModel):
@@ -1089,3 +1089,50 @@ def get_canteen_results():
         rows = connection.execute(query).mappings().all()
 
     return [dict(row) for row in rows]
+
+@app.get("/canteen-results/today")
+def get_today_canteen_results():
+
+    query = text("""
+        SELECT
+            id,
+            record_date,
+            meals_prepared,
+            meals_sold,
+            leftovers,
+            created_at
+        FROM canteen_daily_results
+        WHERE record_date = :today
+        ORDER BY id DESC
+        LIMIT 1
+    """)
+
+    with engine.connect() as connection:
+        row = connection.execute(
+            query,
+            {"today": date.today()}
+        ).mappings().first()
+
+    if not row:
+        return {
+            "meals_prepared": 0,
+            "meals_sold": 0,
+            "leftovers": 0,
+            "waste_percentage": 0
+        }
+
+    meals_prepared = row["meals_prepared"]
+    leftovers = row["leftovers"]
+
+    waste_percentage = (
+        round((leftovers / meals_prepared) * 100, 2)
+        if meals_prepared > 0 else 0
+    )
+
+    return {
+        "record_date": str(row["record_date"]),
+        "meals_prepared": meals_prepared,
+        "meals_sold": row["meals_sold"],
+        "leftovers": leftovers,
+        "waste_percentage": waste_percentage
+    }

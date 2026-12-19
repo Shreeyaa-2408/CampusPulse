@@ -1,4 +1,3 @@
-
 /* =========================================
    CAMPUSPULSE — CANTEEN DASHBOARD
    Modern food intelligence dashboard
@@ -7,8 +6,16 @@
 .canteen-page {
   min-height: 100vh;
   background:
-    radial-gradient(ellipse at 5% 10%, rgba(190, 216, 184, 0.24), transparent 32%),
-    radial-gradient(ellipse at 95% 35%, rgba(210, 224, 194, 0.25), transparent 30%),
+    radial-gradient(
+      ellipse at 5% 10%,
+      rgba(190, 216, 184, 0.24),
+      transparent 32%
+    ),
+    radial-gradient(
+      ellipse at 95% 35%,
+      rgba(210, 224, 194, 0.25),
+      transparent 30%
+    ),
     #f4f7f2;
   color: #263b2d;
   font-family: inherit;
@@ -158,7 +165,9 @@
   border-radius: 19px;
   background: rgba(255, 255, 255, 0.96);
   box-shadow: 0 8px 25px rgba(32, 65, 43, 0.045);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
 }
 
 .canteen-stat:hover {
@@ -733,5 +742,98 @@
   .canteen-stats,
   .performance-grid {
     grid-template-columns: 1fr;
+  }
+}
+/* AI Meal Preparation Recommendation */
+.meal-preparation-card {
+  background: linear-gradient(135deg, #164b35, #28764f);
+  color: white;
+  padding: 32px;
+  border-radius: 20px;
+  margin: 28px 0;
+  box-shadow: 0 8px 24px rgba(22, 75, 53, 0.18);
+}
+
+.meal-preparation-heading span {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #b9e7c9;
+}
+
+.meal-preparation-heading h2 {
+  font-size: 26px;
+  margin: 10px 0;
+}
+
+.meal-preparation-heading p {
+  color: #d7ecdf;
+  margin-bottom: 24px;
+}
+
+.recommended-total {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 16px;
+  padding: 24px;
+  text-align: center;
+  margin-bottom: 22px;
+}
+
+.recommended-total span {
+  font-size: 16px;
+}
+
+.recommended-total h1 {
+  font-size: 58px;
+  margin: 8px 0;
+}
+
+.recommended-total p {
+  color: #d7ecdf;
+  margin: 0;
+}
+
+.meal-recommendation-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.meal-recommendation-item {
+  background: white;
+  color: #164b35;
+  border-radius: 14px;
+  padding: 18px 12px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.meal-recommendation-item span {
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.meal-recommendation-item strong {
+  font-size: 30px;
+}
+
+.meal-recommendation-item small {
+  color: #668071;
+}
+
+@media (max-width: 650px) {
+  .meal-preparation-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .meal-preparation-card {
+    padding: 20px;
+  }
+
+  .meal-preparation-heading h2 {
+    font-size: 21px;
   }
 }

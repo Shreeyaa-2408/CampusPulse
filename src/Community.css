@@ -1526,3 +1526,183 @@
     padding: 0 12px;
   }
 }
+
+/* LARGE FOOD IMPACT BOARD */
+
+.food-impact-board {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 28px;
+  margin-bottom: 25px;
+  background: linear-gradient(135deg, #edf7eb, #ffffff);
+  border: 1px solid #d8e9d4;
+  border-radius: 20px;
+  box-shadow: 0 5px 18px rgba(50, 100, 55, 0.08);
+}
+
+.food-impact-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.food-impact-heading h2 {
+  color: #285b38;
+  font-size: 26px;
+  margin: 8px 0;
+}
+
+.food-impact-heading p {
+  color: #718374;
+  font-size: 14px;
+}
+
+.food-impact-icon {
+  font-size: 48px;
+}
+
+.food-impact-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+}
+
+.food-impact-stat {
+  padding: 22px 12px;
+  text-align: center;
+  background: white;
+  border-radius: 15px;
+  border: 1px solid #e2ece0;
+}
+
+.food-impact-stat span {
+  font-size: 25px;
+}
+
+.food-impact-stat h3 {
+  color: #326c43;
+  font-size: 34px;
+  margin: 10px 0 5px;
+}
+
+.food-impact-stat p {
+  color: #748477;
+  font-size: 13px;
+  margin: 0;
+}
+
+.waste-highlight {
+  background: #fff8ed;
+  border-color: #f0dfc5;
+}
+
+.waste-highlight h3 {
+  color: #c17b30;
+}
+
+.food-impact-footer {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #dce9d8;
+  text-align: right;
+  color: #536b57;
+  font-size: 15px;
+}
+
+.food-impact-footer strong {
+  color: #c17b30;
+  font-size: 20px;
+}
+
+@media (max-width: 600px) {
+  .food-impact-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .food-impact-board {
+    padding: 18px;
+  }
+}
+
+/* NGO DONATION SECTION */
+
+.ngo-donation-card {
+  padding: 28px;
+  margin-bottom: 25px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #e9f5e9, #f8fbf5);
+  border: 1px solid #d5e8d2;
+  box-shadow: 0 5px 18px rgba(50, 100, 55, 0.08);
+}
+
+.ngo-donation-info h2 {
+  color: #285b38;
+  font-size: 24px;
+  margin: 10px 0;
+}
+
+.ngo-donation-info > p:last-child {
+  color: #718374;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.ngo-partner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  margin-top: 22px;
+  background: white;
+  border: 1px solid #e0ebdd;
+  border-radius: 15px;
+}
+
+.ngo-icon {
+  font-size: 38px;
+}
+
+.ngo-partner h3 {
+  color: #315e3b;
+  margin: 0 0 6px;
+}
+
+.ngo-partner p {
+  color: #718374;
+  font-size: 13px;
+  margin: 8px 0 0;
+}
+
+.ngo-demo-label {
+  font-size: 10px;
+  font-weight: 800;
+  color: #b0782e;
+  letter-spacing: 1px;
+}
+
+.ngo-contact-button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 18px;
+  border: none;
+  border-radius: 10px;
+  background: #39865a;
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ngo-contact-button:hover {
+  background: #286b43;
+}
+
+.ngo-disclaimer {
+  margin-top: 12px;
+  color: #8a9389;
+  font-size: 11px;
+  text-align: center;
+}
+

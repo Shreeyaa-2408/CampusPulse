@@ -14,6 +14,7 @@ function CanteenDashboard({ onBack }) {
   const [no, setNo] = useState(0);
   const [mealCounts, setMealCounts] = useState(null);
   const [mlPredictedDemand, setMlPredictedDemand] = useState(null);
+  const [mealPredictions, setMealPredictions] = useState(null);
   const [mlPredictionError, setMlPredictionError] = useState("");
   const [loadingSummary, setLoadingSummary] = useState(true);
   const [summaryError, setSummaryError] = useState("");
@@ -102,9 +103,19 @@ function CanteenDashboard({ onBack }) {
         );
 
         // Add all four meal predictions
+        // Store individual meal predictions
+        const individualPredictions = {
+          breakfast: predictions[0],
+          lunch: predictions[1],
+          snacks: predictions[2],
+          dinner: predictions[3],
+        };
+
+        // Calculate total recommended meals
         const totalDemand = predictions.reduce((sum, value) => sum + value, 0);
 
         if (!cancelled) {
+          setMealPredictions(individualPredictions);
           setMlPredictedDemand(totalDemand);
         }
       } catch (error) {
@@ -310,6 +321,36 @@ function CanteenDashboard({ onBack }) {
             Menu demand values are still demo estimates.
           </span>
         </div>
+        {/* Today's AI Meal Preparation Recommendation */}
+        <section className="meal-preparation-card">
+          <div className="meal-preparation-heading">
+            <span>AI RECOMMENDATION</span>
+            <h2>How Much Food Should We Prepare Today?</h2>
+            <p>Based on today's student questionnaire responses.</p>
+          </div>
+
+          <div className="recommended-total">
+            <span>Total Meals to Prepare</span>
+            <h1>
+              {mlPredictedDemand !== null
+                ? Math.round(mlPredictedDemand)
+                : "--"}
+            </h1>
+            <p>Recommended meals for today</p>
+          </div>
+
+          <div className="meal-recommendation-grid">
+            {["breakfast", "lunch", "snacks", "dinner"].map((meal) => (
+              <div className="meal-recommendation-item" key={meal}>
+                <span>{meal.charAt(0).toUpperCase() + meal.slice(1)}</span>
+                <strong>
+                  {mealPredictions ? Math.round(mealPredictions[meal]) : "--"}
+                </strong>
+                <small>Meals</small>
+              </div>
+            ))}
+          </div>
+        </section>
 
         {loadingSummary && <p>Loading student responses...</p>}
 

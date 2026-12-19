@@ -9,6 +9,7 @@ function Community({
   token,
 }) {
   const [posts, setPosts] = useState([]);
+  const [todayWaste, setTodayWaste] = useState(null);
   const [newPost, setNewPost] = useState("");
   const [commentDrafts, setCommentDrafts] = useState({});
   const [selectedImage, setSelectedImage] = useState(null);
@@ -99,7 +100,26 @@ function Community({
       fetchPosts();
     }
   }, [token]);
+  useEffect(() => {
+    const fetchTodayWaste = async () => {
+      try {
+        const response = await fetch(
+          "http://127.0.0.1:8000/canteen-results/today",
+        );
 
+        if (!response.ok) {
+          throw new Error("Failed to fetch today's food waste");
+        }
+
+        const data = await response.json();
+        setTodayWaste(data);
+      } catch (error) {
+        console.error("Error fetching today's food waste:", error);
+      }
+    };
+
+    fetchTodayWaste();
+  }, []);
   async function handleCreatePost(event) {
     event.preventDefault();
 
@@ -680,6 +700,77 @@ function Community({
             </aside>
 
             <section className="community-feed">
+              <div className="food-impact-board">
+                <div className="ngo-donation-card">
+                  <div className="ngo-donation-info">
+                    <p className="community-eyebrow">FOOD FOR EVERYONE</p>
+                    <h2>Give Surplus Food a Second Life ❤️</h2>
+                    <p>
+                      Instead of wasting extra meals, let's connect with
+                      organisations helping people in need.
+                    </p>
+                  </div>
+
+                  <div className="ngo-partner">
+                    <div className="ngo-icon">🤝</div>
+
+                    <div>
+                      <h3>Bangalore Food Bank</h3>
+                      <span className="ngo-demo-label">DEMO PARTNER</span>
+                      <p>Contact: +91 90000 12345</p>
+                    </div>
+                  </div>
+
+                  <button
+                    className="ngo-contact-button"
+                    onClick={() => alert("Demo contact: +91 90000 12345")}
+                  >
+                    Contact NGO →
+                  </button>
+
+                  <p className="ngo-disclaimer">
+                    Demo contact only — not an actual NGO phone number.
+                  </p>
+                </div>
+
+                <div className="food-impact-heading">
+                  <div>
+                    <p className="community-eyebrow">
+                      CAMPUSPULSE • DAILY IMPACT
+                    </p>
+                    <h2>Today's Food Waste</h2>
+                    <p>Every meal matters. Let's reduce food waste together.</p>
+                  </div>
+
+                  <div className="food-impact-icon">🌱</div>
+                </div>
+
+                <div className="food-impact-stats">
+                  <div className="food-impact-stat">
+                    <span>🍱</span>
+                    <h3>{todayWaste?.meals_prepared ?? 0}</h3>
+                    <p>Meals Prepared</p>
+                  </div>
+
+                  <div className="food-impact-stat">
+                    <span>🍽️</span>
+                    <h3>{todayWaste?.meals_sold ?? 0}</h3>
+                    <p>Meals Sold</p>
+                  </div>
+
+                  <div className="food-impact-stat waste-highlight">
+                    <span>♻️</span>
+                    <h3>{todayWaste?.leftovers ?? 0}</h3>
+                    <p>Meals Left Over</p>
+                  </div>
+                </div>
+
+                <div className="food-impact-footer">
+                  Food waste today:{" "}
+                  <strong>{todayWaste?.waste_percentage ?? 0}%</strong>
+                </div>
+              </div>
+
               <div className="feed-heading">
                 <div>
                   <p className="community-eyebrow">STUDENT SPACE</p>
